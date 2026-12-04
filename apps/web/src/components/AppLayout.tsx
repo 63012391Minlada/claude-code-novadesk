@@ -33,7 +33,8 @@ export const AppLayout = () => (
         </ul>
       </nav>
     </aside>
-    <main className="min-w-0 px-8 py-7">
+    {/* แต่ละหน้าจัดแถบด้านบนและ padding เอง เพื่อให้แถบด้านบนเต็มความกว้างตาม Mockup */}
+    <main className="flex min-w-0 flex-col">
       <Outlet />
     </main>
   </div>

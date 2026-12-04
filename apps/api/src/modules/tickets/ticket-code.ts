@@ -1,13 +1,21 @@
-import { desc } from 'drizzle-orm'
+import { and, sql } from 'drizzle-orm'
 import type { Db } from '../../db/client'
 import { tickets } from '../../db/schema'
 
 const PREFIX = 'ND-'
 
-/** หาเลข Ticket ถัดไปจากเลขล่าสุดในระบบ เช่น ND-2044 → ND-2045 */
+/** เลขลำดับของ Ticket เช่น ND-2044 → 2044 */
+export const ticketNumber = (code: string) => Number(code.slice(PREFIX.length))
+
+/**
+ * หาเลข Ticket ถัดไปจากเลขที่มากที่สุดในระบบ เช่น ND-2044 → ND-2045
+ * เทียบเป็นตัวเลข ไม่ใช่ข้อความ (ข้อความจะเห็น ND-999 มากกว่า ND-1000) และข้ามเลขที่ไม่ตรงรูปแบบ ND-<ตัวเลข>
+ */
 export const nextTicketCode = async (db: Db) => {
-  const [last] = await db.select().from(tickets).orderBy(desc(tickets.code)).limit(1)
-  if (!last) return `${PREFIX}1`
-  const lastNumber = Number(last.code.slice(PREFIX.length))
-  return `${PREFIX}${lastNumber + 1}`
+  const number = sql`substr(${tickets.code}, ${PREFIX.length + 1})`
+  const [row] = await db
+    .select({ last: sql<number | null>`max(cast(${number} as integer))` })
+    .from(tickets)
+    .where(and(sql`${tickets.code} glob 'ND-[0-9]*'`, sql`${number} not glob '*[^0-9]*'`))
+  return `${PREFIX}${(row?.last ?? 0) + 1}`
 }
