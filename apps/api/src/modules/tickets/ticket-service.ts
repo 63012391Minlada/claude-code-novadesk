@@ -11,8 +11,8 @@ import {
 } from '../../db/schema'
 import { conflict, notFound, unprocessable } from '../../lib/errors'
 import { calcSla } from '../../legacy/sla'
-import { formatThaiDate, toTicketRow } from '../../legacy/ticket-utils'
 import { isContractActive, toThaiDateString } from '../contracts/contract-service'
+import { formatThaiDate, toTicketRow } from './format-ticket'
 import { nextTicketCode } from './ticket-code'
 import type { CreateTicketInput, ListTicketsQuery } from './ticket-schema'
 import { sortQueue } from './ticket-sort'
@@ -34,7 +34,7 @@ const containsText = (q: string) =>
 
 /**
  * คิวงาน (AC-4) ค้นและกรองใน SQL แล้วเรียงตาม SLA ขั้นถัดไป (ดู ticket-sort.ts)
- * ไม่ระบุ status จะได้เฉพาะ Ticket ที่ยังไม่ปิด ยังใช้ legacy/ticket-utils ประกอบแถวและ legacy/sla คำนวณ SLA
+ * ไม่ระบุ status จะได้เฉพาะ Ticket ที่ยังไม่ปิด ประกอบแถวด้วย format-ticket.ts ซึ่งยังใช้ legacy/sla คำนวณ SLA
  */
 export const listTickets = async (db: Db, now: Date, filter: Partial<ListTicketsQuery> = {}) => {
   const rows = await ticketRows(db).where(
