@@ -20,3 +20,8 @@ coverage/
 .DS_Store
 Thumbs.db
 .idea/
+
+# ค่าเฉพาะเครื่องของ Claude Code (เสียงแจ้งเตือนส่วนตัว)
+.claude/hooks/
+.claude/settings.local.json
+test.txt
